@@ -1,4 +1,6 @@
+import json
 import os
+import re
 from argparse import ArgumentParser
 
 # Third parties
@@ -6,17 +8,22 @@ import numpy as np
 
 # Import from other modules
 from tagger.data.tools import load_data, to_ML
-from tagger.model.common import fromFolder, fromYaml
-from tagger.plot.basic import basic
+from tagger.eval import config as config_mod
+from tagger.eval.utils import output
+from tagger.eval.utils.cli import evaluate
+from tagger.model.common import fromYaml
+from tagger.plot.cli import plot
 
 
-def save_test_data(out_dir, test_dict, y_test, truth_pt_test, reco_pt):
+def save_test_data(out_dir, test_dict, y_test, truth_pt_test, reco_pt, reco_eta=None):
 
     os.makedirs(os.path.join(out_dir, 'testing_data'), exist_ok=True)
     np.savez_compressed(os.path.join(out_dir, "testing_data/test_dict.npz"), **test_dict)
     np.savez_compressed(os.path.join(out_dir, "testing_data/y_test.npz"), label=y_test)
     np.savez_compressed(os.path.join(out_dir, "testing_data/truth_pt_test.npz"), truth_pt=truth_pt_test)
     np.savez_compressed(os.path.join(out_dir, "testing_data/reco_pt_test.npz"), reco_pt=reco_pt)
+    if reco_eta is not None:  # jet eta, for the efficiency-vs-eta variables of tagger.eval
+        np.savez_compressed(os.path.join(out_dir, "testing_data/reco_eta_test.npz"), reco_eta=reco_eta)
 
     print(f"Test labels saved to {out_dir}")
 
@@ -125,6 +132,52 @@ def train_weights(y_train, reco_pt_train, class_labels, weightingMethod, debug, 
         return None
     return sample_weights
 
+
+def eval_and_plot(out_dir, collections, config=None, plot_dir=None):
+    """Evaluate some collections of one model (tagger.eval) and draw their plots (tagger.plot).
+    ``config``: the eval config, the defaults if None."""
+    evaluate(out_dir, collections, config or config_mod.load())
+    plot([out_dir], collections, plot_dir)
+
+
+def plot_basic(out_dir, signal_processes):
+    """Evaluate the trained model and draw its performance plots."""
+    config = config_mod.load()
+    config["SIGNAL_PROCESSES"] = list(signal_processes)
+    eval_and_plot(out_dir, ["jetClassifier", "jetPt"], config)
+    save_roc_summary(out_dir)
+
+
+def save_roc_summary(out_dir):
+    """Add the AUC and the mistag rate at 50% signal efficiency of every
+    one-vs-rest and binary ROC of the test set to <out_dir>/results_dict.json
+    (keys <cls>_AUC, <cls>_FPR, <a>_vs_<b>_AUC, <a>_vs_<b>_FPR)."""
+    res = output.read(out_dir, "jetClassifier")
+    classes = set(res.provenance["classes"])
+    summary = {}
+    for name in res.names():
+        match = re.fullmatch(r"(roc|rocOneVsRest)\((\w+)(?:, (\w+))?\)", name)
+        if match is None:
+            continue
+        kind, a, b = match.groups()
+        if not set(filter(None, (a, b))) <= classes:  # groups, like taus
+            continue
+        key = a if kind == "rocOneVsRest" else f"{a}_vs_{b}"
+        auc_name = name.replace("roc", "auc", 1)
+        curve = res[name]
+        idx = np.argmin(np.abs(curve["tpr"] - 0.5))
+        summary[f"{key}_FPR"] = float(curve["fpr"][idx])
+        summary[f"{key}_AUC"] = float(res[auc_name])
+    path = os.path.join(out_dir, "results_dict.json")
+    results = {}
+    if os.path.exists(path):
+        with open(path) as f:
+            results = json.load(f)
+    results.update(summary)
+    with open(path, "w") as f:
+        json.dump(results, f, indent=4)
+
+
 def train(model, out_dir, percent):
 
     # Load the data, class_labels and input variables name, not really using input variable names to be honest
@@ -155,7 +208,15 @@ def train(model, out_dir, percent):
         'jet_features': jet_features_test,
     }
     test_dict, _ = model.prepare_inputs(raw_inputs_test)  # to set the input keys
-    save_test_data(out_dir, test_dict, y_test, truth_pt_test, reco_pt_test)
+    # jet eta only in training data made with jet_eta_phys in extra_fields
+    # (puppicand_fields.yml); tagger.eval then leaves out the eta variables
+    reco_eta_test = (
+        np.asarray(data_test["jet_eta_phys"])
+        if "jet_eta_phys" in data_test.fields
+        else None
+    )
+    save_test_data(out_dir, test_dict, y_test, truth_pt_test, reco_pt_test,
+                   reco_eta_test)
 
     # Calculate the sample weights for training
     jet_weights = []
@@ -196,8 +257,10 @@ def train(model, out_dir, percent):
 
     # Finished training, save model
     model.save()
+    model.save_history()
 
-    model.plot_loss()
+    # loss per epoch: saved as a result, then drawn (train collection)
+    eval_and_plot(out_dir, ["train"])
 
     return
 
@@ -224,8 +287,7 @@ if __name__ == "__main__":
 
     if args.plot_basic:
         # All the basic plots!
-        model = fromFolder(args.output)
-        basic(model, args.signal_processes)
+        plot_basic(args.output, args.signal_processes)
 
     else:
         model = fromYaml(args.yaml_config, args.output)

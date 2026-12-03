@@ -172,9 +172,11 @@ def response_hist():
     )
 
 
-# The grid the pT correction is compared on, as main's
-# makeEmulationPlot.py: 12 fractional bits, saturated at 22 bits
-EMULATOR_REGRESSION_GRID = dict(width=22, int_bits=10)
+# The pT correction as the CMSSW emulator stores it
+# (jet_SC4NGJet_score_regression): L1TSC4NGJetID::output_regression_type
+# = ap_ufixed<22, 12, AP_TRN, AP_SAT> (CMSSW
+# L1Trigger/Phase2L1ParticleFlow/interface/L1TSC4NGJetID.h)
+EMULATOR_REGRESSION_GRID = dict(width=22, int_bits=12)
 # |CMSSW - version| below which the pT corrections count as agreeing
 REGRESSION_TOLERANCE = 1e-3
 

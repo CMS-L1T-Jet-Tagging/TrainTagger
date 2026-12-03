@@ -10,6 +10,7 @@ from tagger.eval import config as config_mod
 from tagger.eval.inputs import resolve_model
 from tagger.eval.utils.cli import evaluate
 from tagger.plot.cli import draw, ModelResults, specs_for
+from tagger.plot.plotters import truncate_ufixed
 from tagger.plot.registry import load_all
 
 
@@ -100,8 +101,8 @@ def test_emulation_collection_evaluates_and_draws():
             ToyEmulationSources(v).emulation_jets()
             for v in ("hls4ml", "emulator", "")
         )
-        # pT correction on the emulator grid: 12 fractional bits
-        on_grid = np.floor(np.clip(hls.pt_ratio, 0, 1024) * 4096) / 4096
+        # pT correction as ap_ufixed<22, 12>: 10 fractional bits
+        on_grid = np.floor(np.clip(hls.pt_ratio, 0, 4096) * 1024) / 1024
         expected = 100 * np.mean(on_grid == emu.pt_ratio)
         assert text[0].endswith(
             f"hls4ml for regression (on the emulator output grid) is"
@@ -118,3 +119,11 @@ def test_emulation_collection_evaluates_and_draws():
             " classification is 100.0000 %"
         )
         assert len(text) == 4 + len(toy.CLASSES)
+
+
+def test_truncate_ufixed_as_ap_ufixed_22_12():
+    # ap_ufixed<22, 12, AP_TRN, AP_SAT>: steps of 2**-10, truncated
+    # towards zero, saturated to [0, 4096 - 2**-10]
+    values = np.array([1.5, 1 + 2**-10, 1 + 2**-11, 0.99999, -0.3, 5000.0])
+    expected = [1.5, 1 + 2**-10, 1.0, 1 - 2**-10, 0.0, 4096 - 2**-10]
+    assert np.array_equal(truncate_ufixed(values, 22, 12), expected)

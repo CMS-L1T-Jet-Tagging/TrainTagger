@@ -308,9 +308,15 @@ def pt_correction_hist(pt_ratio, truth_pt_test, reco_pt_test, plot_dir):
 
 def plot_input_vars(particle_features_test, y_test, input_vars, class_labels, plot_dir):
 
-    save_dir = os.path.join(plot_dir, 'inputs')
+        save_dir = os.path.join(plot_dir, 'inputs')
     os.makedirs(save_dir, exist_ok=True)
-    is_filled = (particle_features_test[:, :, 16] == 1)
+
+    is_filled = (X_test[:, :, 16] == 1)
+    PID_labels = ['photon','e+','e-','mu+','mu-','neutral hadron','hadron +', 'hadron -']
+    labels = ["Multiplicities:  " + PID_label for PID_label in PID_labels]
+    n_PIDS = len(PID_labels)
+    
+    ##### Per class label multiplicities ####
     for i in range(len(input_vars)):
         inputs = []
         labels = []
@@ -318,7 +324,7 @@ def plot_input_vars(particle_features_test, y_test, input_vars, class_labels, pl
             labels.append(style.INPUT_FEATURE_STYLE[input_vars[i]] + " " + style.CLASS_LABEL_STYLE[class_label])
             # Filter by class (use [:,None] to ignore the candidate dimension) and by if is_filled is 1
             # don't want all 0 inputs in our plots but also want to preserve real 0s in the plots
-            input_per_class = particle_features_test[:, :, i][(y_test[:, iclass] == 1)[:,None] & is_filled ].flatten()
+            input_per_class = X_test[:, :, i][(y_test[:, iclass] == 1)[:,None] & is_filled ].flatten()
             inputs.append(input_per_class)
         plot_histo(
             inputs,
@@ -327,13 +333,38 @@ def plot_input_vars(particle_features_test, y_test, input_vars, class_labels, pl
             style.INPUT_FEATURE_STYLE[input_vars[i]],
             'a.u',
             log = 'log',
-            x_range=style.INPUT_FEATURE_RANGES[input_vars[i]],
+            x_range=(np.min(X_test[:, :, i]), np.max(X_test[:, :, i])),
         )
         save_path = os.path.join(save_dir, input_vars[i]+"_split")
         plt.savefig(f"{save_path}.png", bbox_inches='tight')
         plt.savefig(f"{save_path}.pdf", bbox_inches='tight')
         plt.close()
+        
+    ##### Per PID multiplicities ####
+    for i in range(len(input_vars)):
+        inputs = []
+        labels = []
+        for iPID in range(n_PIDS):
+            labels.append(style.INPUT_FEATURE_STYLE[input_vars[i]] + " " + PID_labels[iPID])
+            # Filter by class (use [:,None] to ignore the candidate dimension) and by if is_filled is 1
+            # don't want all 0 inputs in our plots but also want to preserve real 0s in the plots
+            input_per_class = X_test[:, :, i][(X_test[:,:, 6 + iPID] == 1) & is_filled ].flatten()
+            inputs.append(input_per_class)
+        plot_histo(
+            inputs,
+            labels,
+            '',
+            style.INPUT_FEATURE_STYLE[input_vars[i]],
+            'a.u',
+            log = 'log',
+            x_range=(np.min(X_test[:, :, i]), np.max(X_test[:, :, i])),
+        )
+        save_path = os.path.join(save_dir, input_vars[i]+"_PID_split")
+        plt.savefig(f"{save_path}.png", bbox_inches='tight')
+        plt.savefig(f"{save_path}.pdf", bbox_inches='tight')
+        plt.close()
 
+    #### Plot all ####
     for i in range(len(input_vars)):
         plot_histo(
             [particle_features_test[:, :, i][is_filled].flatten()],
@@ -350,7 +381,6 @@ def plot_input_vars(particle_features_test, y_test, input_vars, class_labels, pl
         plt.close()
 
     ##### Per class label multiplicities ####
-    
     labels = ["Multiplicities:  " + style.CLASS_LABEL_STYLE[class_label] for class_label in class_labels]
 
     multiplicities = {i : [] for i in range(len(class_labels)+1)}
@@ -377,6 +407,7 @@ def plot_input_vars(particle_features_test, y_test, input_vars, class_labels, pl
     plt.savefig(f"{save_path}.pdf", bbox_inches='tight')
     plt.close()
 
+    #### Plot All ####
     plot_histo(
             [np.array(multiplicities[len(class_labels)])],
             ['Multiplicity'],

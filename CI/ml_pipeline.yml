@@ -28,19 +28,19 @@ variables:
     TRAIN: All200.root
     MINBIAS: MinBias_PU200.root
     BBBB: GluGluHHTo4B_PU200.root
-    BBBB_EOS_DIR: /eos/cms/store/cmst3/group/l1tr/sewuchte/l1teg/fp_jettuples_240926_170X_v0.1_full/
+    BBBB_EOS_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/
     BBTT: GluGluHHTo2B2Tau_PU200.root
-    BBTT_EOS_DIR: /eos/cms/store/cmst3/group/l1tr/sewuchte/l1teg/fp_jettuples_240926_170X_v0.1_full/
+    BBTT_EOS_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/
     VBFHTAUTAU: VBFHToTauTau_PU200.root
     NTUPLE_TREE: outnano/Jets
     SIGNAL: TT_PU200
-    EOS_DATA_DIR: /eos/cms/store/cmst3/group/l1tr/sewuchte/l1teg/fp_jettuples_240926_170X_v0.1_full/
+    EOS_DATA_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/
     EOS_STORAGE_DIR: /eos/project/c/cms-l1t-jet-tagger/www/${CI_PROJECT_NAME}
     EOS_STORAGE_SUBDIR: branches/${CI_COMMIT_REF_SLUG}/${Name}/pipeline${CI_PIPELINE_ID}
     EOS_STORAGE_DATADIR: branches/${CI_COMMIT_REF_SLUG}/${Name}/TrainingFiles
     EOS_STORAGE_PROCSDIR: branches/${CI_COMMIT_REF_SLUG}/${Name}/FPOutput
-    CMSSW_VERSION: 'CMSSW_17_0_0_pre2'
-    CMSSW_L1CT: 'CMS-L1T-Jet-Tagging:CMSSW_17_0_0_pre2_NGJet_plus_correlator'
+    CMSSW_VERSION: 'CMSSW_20_1_0_pre5'
+    CMSSW_L1CT: 'CMS-L1T-Jet-Tagging:CMSSW_20_1_0_pre5_NanoAOD_Inputs_Quantisation'
     CMSSW_EMULATOR_WRAPPER: 'https://github.com/cms-hls4ml/L1TSC4NGJetModel.git'
     FASTPUPPI_VERSION: 'CMSSW_17_0_0_pre2_NGJet_plus_correlator'
     RERUN_ON_TAG: 'False'
@@ -76,7 +76,7 @@ data:
   - mkdir data
   - eos find -f --maxdepth 1 "${EOS_DATA_DIR%/}/"   | grep -E '/[^/]+\.root$'   | grep -Ev '/(All200|MinBias)[^/]*$'   | xargs -d '\n' -I{} eos cp -p {} data/
   - ls data
-  - python tagger/data/make_data.py --config tagger/data/configs/data-config-baseline-17-ci.yaml
+  - python tagger/data/make_data.py --config tagger/data/configs/data-config-baseline-20-ci.yaml
   - tar -cf training_data_$Inputs.tgz training_data
   - tar -cf signal_process_data.tgz signal_process_data
   - export EOS_MGM_URL=root://eosproject.cern.ch

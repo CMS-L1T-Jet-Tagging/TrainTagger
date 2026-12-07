@@ -1,0 +1,16 @@
+input:
+  - /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/GluGluHToGG_M-125_Fall26_200PU.root
+  - /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/GluGluToHHTo2B2Tau_node_cHHH5_Fall26_200PU.root
+  - /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/GluGluToHHTo4B_node_SM_Fall26_200PU.root
+  - /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/TT_Fall26_200PU.root   
+  - /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/VBFHToBB_M-125_Fall26_200PU.root
+  - /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/ZH_Hto2C_Zto2L_M-125_Fall26_200PU.root     
+  - /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/ZprimeToTauTau_M-1500_Fall26_200PU.root
+output: training_data/
+tree: Events
+step_size: 100MB
+ratio: 1.0
+num_workers: 8
+extras: extra_fields
+signal_processes: [{input: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/TT_Fall26_200PU.root ,
+                    output: signal_process_data/TT_PU200}]

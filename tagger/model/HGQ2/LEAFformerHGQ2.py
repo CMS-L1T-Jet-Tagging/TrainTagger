@@ -106,16 +106,13 @@ class LEAFformerHGQ2(HGQ2Model):
 
     def build_model(self, inputs_shape, outputs_shape):
 
+        self.set_precision()
         self.results_dict['model_seed'] = initialise_tensorflow(self.run_config['num_threads'])
 
         scope0 = QuantizerConfigScope(k0=1, b0=8, i0=1, br=MonoL1(1e-8), overflow_mode='WRAP')
 
         scope1 = QuantizerConfigScope(place='datalane', k0=1, f0=6, fr=MonoL1(1e-8), ir=MonoL1(1e-8))
         betascope = LayerConfigScope(beta0=self.model_config['beta'])
-
-        iq_conf = QuantizerConfig(k0=1, i0=11, f0=12, trainable=False,round_mode='RND',overflow_mode='SAT')
-        oq_conf_jetid = QuantizerConfig(k0=0, i0=12, f0=12, trainable=False,round_mode='RND',overflow_mode='SAT')
-        oq_conf_pt = QuantizerConfig(k0=1, i0=9, f0=6, trainable=False,round_mode='RND',overflow_mode='SAT')
 
         # Linformer Attention Config
         mhaconfig = QuantizerConfigScope(place='table', overflow_mode='SAT_SYM', homogeneous_axis=(0,1), bc=Min(0))
@@ -129,7 +126,7 @@ class LEAFformerHGQ2(HGQ2Model):
 
         with betascope, scope0, scope1:
             inp = keras.layers.Input((NUM_PARTICLES, NUM_FEATURES),name='basic_input')
-            emb = QDenseT(FF_DIM, batch_norm=True, bn_momentum=bn_mom)(inp)
+            emb = QDenseT(FF_DIM, batch_norm=True, bn_momentum=bn_mom,iq_conf=self.inp_kif_basic)(inp)
 
             with mhaconfig:
                 xa = QMultiHeadAttentionT(numheads, FF_DIM, dropout=0.0)(emb, emb)
@@ -143,60 +140,13 @@ class LEAFformerHGQ2(HGQ2Model):
 
             jet_id = QEinsumDenseBatchnorm('bc,cC->bC',self.model_config['classification_layers'][0], bias_axes='C', activation='relu', )(x)
             jet_id = QEinsumDenseBatchnorm('bc,cC->bC',self.model_config['classification_layers'][1], bias_axes='C', activation='relu', )(jet_id)
-            jet_id = QEinsumDenseBatchnorm('bc,cC->bC', outputs_shape[0], bias_axes='C')(jet_id)
-            jet_id = Activation('softmax', name='jet_id_output')(jet_id)
+            jet_id = QEinsumDenseBatchnorm('bc,cC->bC', outputs_shape[0], bias_axes='C',name='jet_id_logits')(jet_id)
 
             pt_regress = QEinsumDenseBatchnorm('bc,cC->bC', self.model_config['regression_layers'][0], bias_axes='C', activation='relu', )(x)
             pt_regress = QEinsumDenseBatchnorm('bc,cC->bC', self.model_config['regression_layers'][1], bias_axes='C', activation='relu', )(pt_regress)
-            pt_regress = QEinsumDenseBatchnorm('bc,cC->bC', 1, bias_axes='C',name='pT_output')(pt_regress)
+            pt_regress = QEinsumDenseBatchnorm('bc,cC->bC', 1, bias_axes='C',name='pT_output',oq_conf=self.reg_kif)(pt_regress)
 
             #Define the model using both branches
             self.jet_model = keras.Model(inputs = inp, outputs = [jet_id, pt_regress])
             print(self.jet_model.summary())
             self.results_dict['num_parameters'] = self.jet_model.count_params()
-
-    def firmware_convert(self, firmware_dir: str, build: bool = False):
-            """Run the hls4ml model conversion
-
-            Args:
-                firmware_dir (str): Where to save the firmware
-                build (bool, optional): Run the full hls4ml build? Or just create the project. Defaults to False.
-            """
-
-            print(f"Warning: this firmware convert will not produce a bit accurate emulation and will fail when synthesising")
-
-            # Remove the old directory if it exists
-            hls4ml_outdir = firmware_dir + '/' + self.firmware_config['project_name']
-            os.system(f'rm -rf {hls4ml_outdir}')
-
-            # Create default config
-            config = hls4ml.utils.config_from_keras_model(self.jet_model, granularity='name')
-            config["Model"]["Strategy"]="distributed_arithmetic"
-            config["Model"]["ReuseFactor"]=1
-            config['IOType'] = 'io_parallel'
-
-            # Write HLS
-            self.hls_jet_model = hls4ml.converters.convert_from_keras_model(
-                self.jet_model,
-                backend='Vitis',
-                project_name=self.firmware_config['project_name'],
-                clock_period=self.firmware_config['clock_period'],
-                hls_config=config,
-                output_dir=f'{hls4ml_outdir}',
-                part= self.firmware_config['fpga_part'],
-                namespace='hls4ml_'+self.firmware_config['project_name'],
-                write_weights_txt=False,
-                write_emulation_constants=True,
-            )
-
-            # Compile the project
-            self.hls_jet_model.compile()
-
-            # Save config  as json file
-            print("Saving default config as config.json ...")
-            with open(hls4ml_outdir + '/config.json', 'w') as fp:
-                json.dump(config, fp)
-
-            if build:
-                # build the project
-                self.hls_jet_model.build(csim=False, reset=True)

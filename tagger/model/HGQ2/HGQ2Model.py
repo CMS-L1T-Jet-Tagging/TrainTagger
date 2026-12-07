@@ -13,10 +13,12 @@ from hgq.regularizers import MonoL1
 from hgq.constraints import MinMax
 from hgq.utils.sugar import FreeEBOPs, BetaScheduler, PieceWiseSchedule,EarlyStoppingWithEbopsThres,BetaPID
 import hgq
-# Qkeras
+
+from alkaid.converter import trace_model
+from alkaid.trace import FVArray, trace
+from alkaid.codegen import RTLModel
 
 from keras.models import load_model
-import hls4ml
 from keras.callbacks import EarlyStopping, ReduceLROnPlateau, ModelCheckpoint
 from tagger.data.tools import load_data, to_ML
 from tagger.model.JetTagModel import JetModelFactory, JetTagModel
@@ -44,13 +46,34 @@ class HGQ2Model(JetTagModel):
                         }
 
     firmware_config = { "input_precision" : dict,
-                        "class_precision" : str,
-                        "reg_precision": str,
+                        "class_precision" : list,
+                        "reg_precision": list,
                         "clock_period" : And(float, lambda s: 0.0 < s <= 10),
                         "fpga_part" : str,
                         "project_name" : str,
                         }
+    
+    def set_precision(self):
 
+        self.inp_kif_basic = QuantizerConfig(q_type='kif', place='datalane',
+                                k0 = self.firmware_config['input_precision']['basic_input'][0], 
+                                i0 = self.firmware_config['input_precision']['basic_input'][1],
+                                f0 = self.firmware_config['input_precision']['basic_input'][2],
+                                round_mode='RND', overflow_mode='SAT', trainable=False)
+            
+        self.soft_kif = QuantizerConfig(q_type='kif', place='datalane',
+                                k0 = self.firmware_config['class_precision'][0],
+                                i0 = self.firmware_config['class_precision'][1],
+                                f0 = self.firmware_config['class_precision'][2],
+                                round_mode='RND', overflow_mode='SAT', trainable=False)
+            
+        self.reg_kif = QuantizerConfig(q_type='kif', place='datalane',
+                                k0 = self.firmware_config['reg_precision'][0],
+                                i0 = self.firmware_config['reg_precision'][1],
+                                f0 = self.firmware_config['reg_precision'][2],
+                                round_mode='RND', overflow_mode='SAT', trainable=False)
+
+        self.output_id_name = 'jet_id_logits'
 
     # Redefine save and load for HGQ due to needing h5 format
     @JetTagModel.save_decorator
@@ -65,6 +88,7 @@ class HGQ2Model(JetTagModel):
     def load(self, out_dir=None):
         # Load model
         self.jet_model = load_model(f"{out_dir}/model/saved_model.keras")
+        self.set_precision()
 
     def predict(self, X_test) -> tuple:
         if type(X_test) == dict:
@@ -118,7 +142,7 @@ class HGQ2Model(JetTagModel):
         self.jet_model.compile(
             optimizer=keras.optimizers.Adam(learning_rate=self.training_config['learning_rate']),
             loss={
-                self.loss_name + self.output_id_name: 'categorical_crossentropy',
+                self.loss_name + self.output_id_name: keras.losses.CategoricalCrossentropy(from_logits=True),
                 self.loss_name + self.output_pt_name: keras.losses.Huber(),
             },
             loss_weights=self.training_config['loss_weights'],
@@ -160,12 +184,16 @@ class HGQ2Model(JetTagModel):
             callbacks=self.callbacks,
             shuffle=True,
         )
+        
+        logits, pt = self.jet_model.outputs
+        probs = QSoftmax(name='jet_id_output', oq_conf=self.soft_kif)(logits)
+        self.jet_model = keras.Model(self.jet_model.inputs, [probs, pt])
 
         self.history = history.history
 
         self.results_dict['best_loss'] = np.min(history.history['loss'])
         self.results_dict['best_val_loss'] = np.min(history.history['val_loss'])
-        self.results_dict['best_jet_id_loss'] = np.min(history.history['jet_id_output_loss'])
+        self.results_dict['best_jet_id_loss'] = np.min(history.history['jet_id_logits_loss'])
         self.results_dict['best_pT_output_loss'] = np.min(history.history['pT_output_loss'])
 
 
@@ -205,3 +233,33 @@ class HGQ2Model(JetTagModel):
             stack.extend(node.arguments.keras_tensors)   # replaces node.input_tensors
 
         return list(inputs.values())
+    
+    def firmware_convert(self, firmware_dir: str, build: bool = False):
+            """Run the hls4ml model conversion
+            Args:
+                firmware_dir (str): Where to save the firmware
+                build (bool, optional): Run the full hls4ml build? Or just create the project. Defaults to False.
+            """
+
+            # Load the testing data
+            test_dict = np.load(f"{self.output_directory}/testing_data/test_dict.npz", allow_pickle=False)
+            test_dict = {k: test_dict[k] for k in test_dict.files}
+            prepared_inputs = self.prepare_inputs(test_dict)[0]
+            hgq.utils.minmax_trace.trace_minmax(self.jet_model, prepared_inputs['basic_input'],verbose=2)
+
+            # Remove the old directory if it exists
+            hls4ml_outdir = firmware_dir + '/' + self.firmware_config['project_name']
+            os.system(f'rm -rf {hls4ml_outdir}')
+            
+            inp = FVArray.new(self.jet_model.input_shape[1:]).quantize(*inp_kif).as_new()
+            _, out = trace_model(self.jet_model, inputs=inp)
+            comb = trace(inp, out)
+            
+            rtl = RTLModel(comb, name=self.firmware_config['project_name'], path=hls4ml_outdir, clock_period=self.firmware_config['clock_period'])
+            rtl.compile()                                    # writes the files and builds the Verilator library
+
+            hw = rtl.predict(prepared_inputs)
+            sw = deploy.predict(prepared_inputs, verbose=0)
+            # compare hw to sw[0]/sw[1] (note: hw output order/shape may be flattened)
+            print('max |hw - sw| =', np.abs(np.concatenate(sw, axis=-1) - hw).max())
+

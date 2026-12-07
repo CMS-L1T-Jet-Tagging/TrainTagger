@@ -40,10 +40,10 @@ training_config :
   pileup: False
 
 
-firmware_config:
-  input_precision: {'basic_input': 'ap_fixed<24,12,AP_RND,AP_SAT>'}
-  class_precision: 'ap_ufixed<24,12,AP_RND,AP_SAT>'
-  reg_precision: 'ap_fixed<16,6,AP_RND,AP_SAT>'
+firmware_config:  # In kif format, [sign bit, integer bit, fractional bit]
+  input_precision: {'basic_input': [1,11,12]}
+  class_precision: [0,0,12]
+  reg_precision: [1,5,10]
 
   clock_period : 2.5
   fpga_part : 'xcvu13p-flga2577-2-e'

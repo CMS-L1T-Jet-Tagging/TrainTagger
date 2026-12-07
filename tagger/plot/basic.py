@@ -349,6 +349,8 @@ def plot_input_vars(particle_features_test, y_test, input_vars, class_labels, pl
         plt.savefig(f"{save_path}.pdf", bbox_inches='tight')
         plt.close()
 
+    ##### Per class label multiplicities ####
+    
     labels = ["Multiplicities:  " + style.CLASS_LABEL_STYLE[class_label] for class_label in class_labels]
 
     multiplicities = {i : [] for i in range(len(class_labels)+1)}
@@ -389,6 +391,35 @@ def plot_input_vars(particle_features_test, y_test, input_vars, class_labels, pl
     plt.savefig(f"{save_path}.png", bbox_inches='tight')
     plt.savefig(f"{save_path}.pdf", bbox_inches='tight')
     plt.close()
+    
+    
+    ##### Per PID multiplicities ####
+    PID_labels = ['photon','e+','e-','mu+','mu-','neutral hadron','hadron +', 'hadron -']
+    labels = ["Multiplicities:  " + PID_label for PID_label in PID_labels]
+    n_PIDS = len(PID_labels)
+    multiplicities = {i : [] for i in range(len(class_labels))}
+
+    for ibatch,batch in enumerate(particle_features_test):
+        for iPID in range(n_PIDS):
+            num_candidates = (batch[(batch[:, 6 + iPID] == 1) & (batch[:,16] != 0)]).shape[0]
+            if num_candidates > 0:
+                multiplicities[iPID].append(num_candidates)
+
+    plot_histo(
+            [np.array(multiplicities[i]) for i in range(len(PID_labels))],
+            labels,
+            '',
+            'multiplicities',
+            'a.u',
+            log = 'log',
+            x_range=(0,16),
+            bins=17
+    )
+    save_path = os.path.join(save_dir, 'multiplicies_PID_split')
+    plt.savefig(f"{save_path}.png", bbox_inches='tight')
+    plt.savefig(f"{save_path}.pdf", bbox_inches='tight')
+    plt.close()
+
 
 
 def get_response(truth_pt, reco_pt, pt_ratio):

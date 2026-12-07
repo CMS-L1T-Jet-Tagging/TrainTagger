@@ -39,9 +39,9 @@ training_config :
 quantization_config:
 
 firmware_config:  # In kif format, [sign bit, integer bit, fractional bit]
-  input_precision: {'basic_input': [1,11,12]}
-  class_precision: [0,0,12]
-  reg_precision: [1,5,10]
+  input_precision: {'basic_input': [1,32,32]}
+  class_precision: [1,32,32]
+  reg_precision: [1,32,32]
 
   clock_period : 2.5
   fpga_part : 'xcvu13p-flga2577-2-e'

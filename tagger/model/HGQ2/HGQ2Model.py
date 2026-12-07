@@ -59,7 +59,7 @@ class HGQ2Model(JetTagModel):
                                 k0 = self.firmware_config['input_precision']['basic_input'][0], 
                                 i0 = self.firmware_config['input_precision']['basic_input'][1],
                                 f0 = self.firmware_config['input_precision']['basic_input'][2],
-                                round_mode='RND', overflow_mode='SAT', trainable=False)
+                                round_mode='RND', overflow_mode='WRAP', trainable=False)
             
         self.soft_kif = QuantizerConfig(q_type='kif', place='datalane',
                                 k0 = self.firmware_config['class_precision'][0],
@@ -91,6 +91,8 @@ class HGQ2Model(JetTagModel):
         self.set_precision()
 
     def predict(self, X_test) -> tuple:
+        self.jet_model.summary()
+        
         if type(X_test) == dict:
             prepared_inputs = self.prepare_inputs(X_test)[0]
         else:
@@ -251,15 +253,16 @@ class HGQ2Model(JetTagModel):
             hls4ml_outdir = firmware_dir + '/' + self.firmware_config['project_name']
             os.system(f'rm -rf {hls4ml_outdir}')
             
-            inp = FVArray.new(self.jet_model.input_shape[1:]).quantize(*inp_kif).as_new()
-            _, out = trace_model(self.jet_model, inputs=inp)
+            inp, out = trace_model(self.jet_model)
             comb = trace(inp, out)
             
-            rtl = RTLModel(comb, name=self.firmware_config['project_name'], path=hls4ml_outdir, clock_period=self.firmware_config['clock_period'])
+            rtl = RTLModel(comb, path=hls4ml_outdir, clock_period=self.firmware_config['clock_period'])
+            rtl.write()
+            
             rtl.compile()                                    # writes the files and builds the Verilator library
 
             hw = rtl.predict(prepared_inputs)
-            sw = deploy.predict(prepared_inputs, verbose=0)
+            sw = self.jet_model.predict(prepared_inputs, verbose=0)
             # compare hw to sw[0]/sw[1] (note: hw output order/shape may be flattened)
             print('max |hw - sw| =', np.abs(np.concatenate(sw, axis=-1) - hw).max())
 

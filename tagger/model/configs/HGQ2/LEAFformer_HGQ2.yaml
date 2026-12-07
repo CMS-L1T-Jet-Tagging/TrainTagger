@@ -42,7 +42,7 @@ training_config :
 
 firmware_config:  # In kif format, [sign bit, integer bit, fractional bit]
   input_precision: {'basic_input': [1,11,12]}
-  class_precision: [0,0,12]
+  class_precision: [1,11,12]
   reg_precision: [1,5,10]
 
   clock_period : 2.5

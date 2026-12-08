@@ -308,7 +308,7 @@ def pt_correction_hist(pt_ratio, truth_pt_test, reco_pt_test, plot_dir):
 
 def plot_input_vars(particle_features_test, y_test, input_vars, class_labels, plot_dir):
 
-        save_dir = os.path.join(plot_dir, 'inputs')
+    save_dir = os.path.join(plot_dir, 'inputs')
     os.makedirs(save_dir, exist_ok=True)
 
     is_filled = (X_test[:, :, 16] == 1)

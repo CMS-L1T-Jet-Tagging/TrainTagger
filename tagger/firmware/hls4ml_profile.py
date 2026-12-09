@@ -178,11 +178,11 @@ def doPlots(model, outputdir, inputdir, trace=False):
     model_dict, _ = model.prepare_inputs(raw_inputs_dict)
     model_dict = {key: np.ascontiguousarray(model_dict[key], dtype=np.float64) for key in model_dict.keys()}
     hls_inputs = []
-    for var in model.hls_jet_model.get_input_variables():
+    for var in model.get_input_variables():
         name = var.name
         hls_inputs.append(model_dict[name])
     hls_inputs = hls_inputs[0] if len(hls_inputs) == 1 else hls_inputs
-    y_hls, y_ptreg_hls = model.hls_jet_model.predict(hls_inputs)
+    y_hls, y_ptreg_hls = model.fw_jet_model.predict(hls_inputs)
     y_class, y_ptreg = model.jet_model.predict(model_dict)
 
     print(
@@ -226,7 +226,7 @@ def doPlots(model, outputdir, inputdir, trace=False):
     plt.close()
 
     try:
-        wp, wph, ap, aph = profiling.numerical(model=model.jet_model, hls_model=model.hls_jet_model, X=hls_inputs)
+        wp, wph, ap, aph = profiling.numerical(model=model.jet_model, hls_model=model.fw_jet_model, X=hls_inputs)
         ap.savefig(outputdir + "/model_activations_profile.png")
         wp.savefig(outputdir + "/model_weights_profile.png")
         aph.savefig(outputdir + "/model_activations_profile_opt.png")
@@ -234,7 +234,7 @@ def doPlots(model, outputdir, inputdir, trace=False):
     except:
         print("Error in profiling, use updated version of hls4ml (1.4.0 or later)")
 
-    y_hls, hls4ml_trace = model.hls_jet_model.trace(hls_inputs)
+    y_hls, hls4ml_trace = model.fw_jet_model.trace(hls_inputs)
 
     # Run prediction to get activations
     keras_trace_model = model.get_keras_trace_model()

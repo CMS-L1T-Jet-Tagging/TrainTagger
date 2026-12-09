@@ -254,15 +254,13 @@ class HGQ2Model(JetTagModel):
             os.system(f'rm -rf {hls4ml_outdir}')
             
             inp, out = trace_model(self.jet_model)
-            comb = trace(inp, out)
+            self.fw_jet_model = trace(inp, out)
             
-            rtl = RTLModel(comb, path=hls4ml_outdir, clock_period=self.firmware_config['clock_period'])
+            self.fw_jet_model.save(self.output_directory + '/model/' + self.firmware_config['project_name'] +'.json')
+            
+            rtl = RTLModel(self.fw_jet_model, path=hls4ml_outdir, flavor='vhdl',clock_period=self.firmware_config['clock_period'])
             rtl.write()
             
-            rtl.compile()                                    # writes the files and builds the Verilator library
+            
 
-            hw = rtl.predict(prepared_inputs)
-            sw = self.jet_model.predict(prepared_inputs, verbose=0)
-            # compare hw to sw[0]/sw[1] (note: hw output order/shape may be flattened)
-            print('max |hw - sw| =', np.abs(np.concatenate(sw, axis=-1) - hw).max())
 

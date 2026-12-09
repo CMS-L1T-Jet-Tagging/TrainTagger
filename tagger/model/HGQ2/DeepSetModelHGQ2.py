@@ -91,6 +91,7 @@ class DeepSetModelHGQ2(HGQ2Model):
                         activation='relu',
                         name='Conv1D_' + str(iconv1d + 1),
                         iq_conf=self.inp_kif_basic if iconv1d == 0 else None,
+                        enable_iq=True,
                     )(main)
                 main = QGlobalAveragePooling1D(name='avgpool')(main)
 
@@ -106,7 +107,7 @@ class DeepSetModelHGQ2(HGQ2Model):
                         activation='relu',
                         name='Dense_' + str(iclass + 1) + '_jetID',
                     )(jet_id)
-                jet_id = QEinsumDenseBatchnorm('bc,cC->bC', outputs_shape[0], bias_axes='C',name='jet_id_logits')(jet_id)
+                jet_id = QEinsumDenseBatchnorm('bc,cC->bC', outputs_shape[0], bias_axes='C',name='jet_id_logits',oq_conf=self.soft_kif)(jet_id)
                 
                 pt_regress = main
                 for ireg, depthreg in enumerate(self.model_config['regression_layers']):

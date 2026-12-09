@@ -59,7 +59,7 @@ class HGQ2Model(JetTagModel):
                                 k0 = self.firmware_config['input_precision']['basic_input'][0], 
                                 i0 = self.firmware_config['input_precision']['basic_input'][1],
                                 f0 = self.firmware_config['input_precision']['basic_input'][2],
-                                round_mode='RND', overflow_mode='WRAP', trainable=False)
+                                round_mode='RND', overflow_mode='SAT', trainable=False)
             
         self.soft_kif = QuantizerConfig(q_type='kif', place='datalane',
                                 k0 = self.firmware_config['class_precision'][0],
@@ -188,7 +188,24 @@ class HGQ2Model(JetTagModel):
         )
         
         logits, pt = self.jet_model.outputs
-        probs = QSoftmax(name='jet_id_output', oq_conf=self.soft_kif)(logits)
+    
+        probs = QSoftmax(name='jet_id_output',iq_conf=self.soft_kif, oq_conf=self.soft_kif,enable_iq=True,
+                        exp_iq_conf = QuantizerConfig(q_type='kif', place='datalane',
+                                                      k0 = 1, i0 = 1,f0 = 18,
+                                                      round_mode='RND', overflow_mode='SAT', trainable=False),
+                        exp_oq_conf = QuantizerConfig(q_type='kif', place='datalane',
+                                                      k0 = 1, i0 = 1,f0 = 18,
+                                                      round_mode='RND', overflow_mode='SAT', trainable=False) ,
+                        inv_iq_conf = QuantizerConfig(q_type='kif', place='datalane',
+                                                      k0 = 0, i0 = 3,f0 = 18,
+                                                      round_mode='RND', overflow_mode='SAT', trainable=False) ,
+                        inv_oq_conf = QuantizerConfig(q_type='kif', place='datalane',
+                                                      k0 = 0, i0 = 3,f0 = 18,
+                                                      round_mode='RND', overflow_mode='SAT', trainable=False) )(logits)
+        
+        
+        #probs = keras.layers.Softmax(name='jet_id_output')(logits)
+        #probs = Activation('softmax', name='jet_id_output')(logits)
         self.jet_model = keras.Model(self.jet_model.inputs, [probs, pt])
 
         self.history = history.history

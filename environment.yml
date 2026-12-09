@@ -29,6 +29,7 @@ dependencies:
     - hls4ml[profiling]
     - coffea
     - triggerflow
+    - pytest
 
     # For hardware synthesis
     - tensorflow[and-cuda]

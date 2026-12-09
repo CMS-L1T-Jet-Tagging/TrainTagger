@@ -66,12 +66,12 @@ class HGQ2Model(JetTagModel):
         # Load model
         self.jet_model = load_model(f"{out_dir}/model/saved_model.keras")
 
-    def predict(self, X_test) -> tuple:
+    def predict(self, X_test, verbose="auto") -> tuple:
         if type(X_test) == dict:
             prepared_inputs = self.prepare_inputs(X_test)[0]
         else:
             prepared_inputs = X_test
-        model_outputs = self.jet_model.predict(prepared_inputs)
+        model_outputs = self.jet_model.predict(prepared_inputs, verbose=verbose)
         class_predictions = model_outputs[0]
         pt_ratio_predictions = model_outputs[1].flatten()
 

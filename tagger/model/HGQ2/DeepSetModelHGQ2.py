@@ -107,7 +107,7 @@ class DeepSetModelHGQ2(HGQ2Model):
                         activation='relu',
                         name='Dense_' + str(iclass + 1) + '_jetID',
                     )(jet_id)
-                jet_id = QEinsumDenseBatchnorm('bc,cC->bC', outputs_shape[0], bias_axes='C',name='jet_id_logits',oq_conf=self.soft_kif)(jet_id)
+                jet_id = QEinsumDenseBatchnorm('bc,cC->bC', outputs_shape[0], bias_axes='C',name='jet_id_logits',oq_conf=self.soft_kif,enable_oq=True,)(jet_id)
                 
                 pt_regress = main
                 for ireg, depthreg in enumerate(self.model_config['regression_layers']):
@@ -118,7 +118,7 @@ class DeepSetModelHGQ2(HGQ2Model):
                         activation='relu',
                         name='Dense_' + str(ireg + 1) + '_pT',
                     )(pt_regress)
-                pt_regress = QEinsumDenseBatchnorm('bc,cC->bC', 1, bias_axes='C',name='pT_output',oq_conf=self.reg_kif)(pt_regress)
+                pt_regress = QEinsumDenseBatchnorm('bc,cC->bC', 1, bias_axes='C',name='pT_output',oq_conf=self.reg_kif,enable_oq=True,)(pt_regress)
 
                 #Define the model using both branches
                 self.jet_model = keras.Model(inputs = inputs, outputs = [jet_id, pt_regress])

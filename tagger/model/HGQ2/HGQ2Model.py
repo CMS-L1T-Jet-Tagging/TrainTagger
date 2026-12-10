@@ -188,18 +188,18 @@ class HGQ2Model(JetTagModel):
         
         logits, pt = self.jet_model.outputs
     
-        probs = QSoftmax(name='jet_id_output',iq_conf=self.soft_kif, oq_conf=self.soft_kif,enable_iq=True,
+        probs = QSoftmax(name='jet_id_output',iq_conf=self.soft_kif, oq_conf=self.soft_kif,enable_iq=True,enable_oq=True,
                         exp_iq_conf = QuantizerConfig(q_type='kif', place='datalane',
-                                                      k0 = 1, i0 = 1,f0 = 18,
+                                                      k0 = 1, i0 = 1,f0 = 8,
                                                       round_mode='RND', overflow_mode='SAT', trainable=False),
                         exp_oq_conf = QuantizerConfig(q_type='kif', place='datalane',
-                                                      k0 = 1, i0 = 1,f0 = 18,
+                                                      k0 = 1, i0 = 1,f0 = 12,
                                                       round_mode='RND', overflow_mode='SAT', trainable=False) ,
                         inv_iq_conf = QuantizerConfig(q_type='kif', place='datalane',
-                                                      k0 = 0, i0 = 3,f0 = 18,
+                                                      k0 = 0, i0 = 3,f0 = 7,
                                                       round_mode='RND', overflow_mode='SAT', trainable=False) ,
                         inv_oq_conf = QuantizerConfig(q_type='kif', place='datalane',
-                                                      k0 = 0, i0 = 3,f0 = 18,
+                                                      k0 = 0, i0 = 3,f0 = 9,
                                                       round_mode='RND', overflow_mode='SAT', trainable=False) )(logits)
         
         
@@ -275,6 +275,9 @@ class HGQ2Model(JetTagModel):
             self.fw_jet_model.save(self.output_directory + '/model/' + self.firmware_config['project_name'] +'.json')
             
             rtl = RTLModel(self.fw_jet_model, path=hls4ml_outdir, flavor='vhdl',clock_period=self.firmware_config['clock_period'])
+            rtl.write()
+            
+            rtl = RTLModel(self.fw_jet_model, path=hls4ml_outdir, flavor='vhdl',clock_period=self.firmware_config['clock_period'],n_stages=53,latency_cutoff=-1)
             rtl.write()
             
             

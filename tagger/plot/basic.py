@@ -973,7 +973,7 @@ def basic(model, signal_dirs):
     pt_ratio = model_outputs[1]
 
     # Plot SHAP values
-    plot_shaply(model, test_dict, model.class_labels, plot_dir)
+    #plot_shaply(model, test_dict, model.class_labels, plot_dir)
 
     # Plot inclusive response and individual flavor
     response(model.class_labels, y_test, truth_pt_test, reco_pt_test, pt_ratio, plot_dir)

@@ -59,7 +59,7 @@ class HGQ2Model(JetTagModel):
                                 k0 = self.firmware_config['input_precision']['basic_input'][0], 
                                 i0 = self.firmware_config['input_precision']['basic_input'][1],
                                 f0 = self.firmware_config['input_precision']['basic_input'][2],
-                                round_mode='RND', overflow_mode='SAT', trainable=False)
+                                round_mode='RND', overflow_mode='WRAP', trainable=False)
             
         self.soft_kif = QuantizerConfig(q_type='kif', place='datalane',
                                 k0 = self.firmware_config['class_precision'][0],
@@ -91,7 +91,6 @@ class HGQ2Model(JetTagModel):
         self.set_precision()
 
     def predict(self, X_test) -> tuple:
-        self.jet_model.summary()
         
         if type(X_test) == dict:
             prepared_inputs = self.prepare_inputs(X_test)[0]

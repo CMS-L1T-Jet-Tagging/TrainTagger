@@ -2,6 +2,8 @@ from argparse import ArgumentParser
 
 from tagger.model.common import fromFolder
 
+from tagger.firmware.jettagger_adapter import write_jettagger_adapter
+
 if __name__ == "__main__":
 
     parser = ArgumentParser()
@@ -15,3 +17,5 @@ if __name__ == "__main__":
     # Load the model
     model = fromFolder(args.model_path)
     model.firmware_convert(args.outpath, build=False)
+
+    print('Wrote', write_jettagger_adapter(model))

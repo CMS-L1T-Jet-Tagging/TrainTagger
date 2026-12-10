@@ -41,9 +41,9 @@ def quantize_ptreg_emulator(value):
     """
     Quantize pt regression back to what is used in CMSSW ap_fixed<22,12>
     """
-    value = np.asarray(value, dtype=np.float64)
-    limit = (2**22 - 1) / 2**12  # ufixed<12,10>
-    return np.floor(np.clip(value, 0.0, limit) * 2**12) / 2**12
+    frac_bits = 22 - 12
+    limit = (2**22 - 1) / 2**frac_bits
+    return np.floor(np.clip(value, 0.0, limit) * 2**frac_bits) / 2**frac_bits
 
 def doPlots(model, outputdir, inputdir):
     os.makedirs(outputdir, exist_ok=True)
@@ -133,8 +133,6 @@ def doPlots(model, outputdir, inputdir):
     emu_regression = np.array(data['jet_SC4NGJet_score_regression'])
     hls_regression_emu_grid = quantize_ptreg_emulator(modelsAndNames['Y_hls_predict_reg'][:, 0])
     tf_regression_emu_grid = quantize_ptreg_emulator(modelsAndNames['Y_predict_reg'][:, 0])
-    modelsAndNames["Y_hls_predict_reg_emu_grid"] = hls_regression_emu_grid
-    modelsAndNames["Y_predict_reg_emu_grid"] = tf_regression_emu_grid
 
     bit_accurate = np.count_nonzero(emu_regression - hls_regression_emu_grid)
     print(

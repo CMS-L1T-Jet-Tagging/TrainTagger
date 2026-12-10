@@ -340,7 +340,6 @@ def _process_chunk(data_split, tag, jet_fields, extras, n_parts, chunk, outdir):
 
 # >>>>>>FUNCTIONS THAT SHOULD BE USED EXTERNALLY!<<<<<<<
 
-
 def extract_array(tree, field, entry_stop):
     """
     Extracts an array from the tree with a limit on the number of entries.

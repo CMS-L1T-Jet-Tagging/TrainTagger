@@ -18,7 +18,6 @@ from .config import EXTRA_FIELDS, FILTER_PATTERN, INPUT_TAG, JET_NN_FIELDS, N_PA
 
 gc.set_threshold(0)
 
-
 # Phase-2 "nano" input format (Events tree with per-event L1JetTrain collections)
 # Jet branches are named L1JetTrain_jet_*, their constituents live in a separate flat
 # L1JetTrainCand_jet_puppicand_* collection linked to the jets by L1JetTrainCand_jetIdx.

@@ -1,9 +1,34 @@
 input:
+  - data/DYToLL_M-10To50_Fall26_200PU.root
+  - data/DYToLL_M-50_Fall26_200PU.root
   - data/GluGluHToGG_M-125_Fall26_200PU.root
+  - data/GluGluHToTauTau_M-125_Fall26_200PU.root
   - data/GluGluToHHTo2B2Tau_node_cHHH5_Fall26_200PU.root
+  - data/GluGluToHHTo2B2Tau_node_cHHH2p45_Fall26_200PU.root
+  - data/GluGluToHHTo2B2Tau_node_cHHH1_Fall26_200PU.root
   - data/GluGluToHHTo4B_node_SM_Fall26_200PU.root
+  - data/QCD_Pt-120To170_Fall26_200PU.root
+  - data/QCD_Pt-15to3000_Fall26_200PU.root
+  - data/QCD_Pt-170To300_Fall26_200PU.root
+  - data/QCD_Pt-20To30_Fall26_200PU.root
+  - data/QCD_Pt-30To50_Fall26_200PU.root
+  - data/QCD_Pt-50To80_Fall26_200PU.root
+  - data/QCD_Pt-600ToInf_Fall26_200PU.root
+  - data/QCD_Pt-80To120_Fall26_200PU.root
   - data/TT_Fall26_200PU.root   
+  - data/TTHto2B_M-125_Fall26_200PU.root
+  - data/TTHto2C_M-125_Fall26_200PU.root
+  - data/TTTo2L2Nu_Fall26_200PU.root
+  - data/TTToSemiLepton_Fall26_200PU.root
   - data/VBFHToBB_M-125_Fall26_200PU.root
+  - data/VBFHToCC_M-125_Fall26_200PU.root
+  - data/VBF_HToTauTau_M-125_Fall26_200PU.root
+  - data/VBF_HToInvisible_M-125_Fall26_200PU.root
+  - data/WJetsToLNu_Fall26_200PU.root
+  - data/XtoHH_MX-1000to4000_MH-20to250_Fall26_200PU.root
+  - data/XtoHH_MX-140to780_MH-20to90_Fall26_200PU.root
+  - data/XtoHH_MX-500to1000_MH-20to250_Fall26_200PU.root
+  - data/ZH_Hto2B_Zto2L_M-125_Fall26_200PU.root
   - data/ZH_Hto2C_Zto2L_M-125_Fall26_200PU.root     
   - data/ZprimeToTauTau_M-1500_Fall26_200PU.root
 output: training_data/

@@ -28,13 +28,13 @@ variables:
     TRAIN: All200.root
     MINBIAS: MinBias_PU200.root
     BBBB: GluGluHHTo4B_PU200.root
-    BBBB_EOS_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/
+    BBBB_EOS_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16660959/NanoAOD/V45_reL1wTT_201pre5/
     BBTT: GluGluHHTo2B2Tau_PU200.root
-    BBTT_EOS_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/
+    BBTT_EOS_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16660959/NanoAOD/V45_reL1wTT_201pre5/
     VBFHTAUTAU: VBFHToTauTau_PU200.root
     NTUPLE_TREE: outnano/Jets
     SIGNAL: TT_PU200
-    EOS_DATA_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16652285/NanoAOD/V45_reL1wTT_201pre5/
+    EOS_DATA_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16660959/NanoAOD/V45_reL1wTT_201pre5/
     EOS_STORAGE_DIR: /eos/project/c/cms-l1t-jet-tagger/www/${CI_PROJECT_NAME}
     EOS_STORAGE_SUBDIR: branches/${CI_COMMIT_REF_SLUG}/${Name}/pipeline${CI_PIPELINE_ID}
     EOS_STORAGE_DATADIR: branches/${CI_COMMIT_REF_SLUG}/${Name}/TrainingFiles

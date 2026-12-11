@@ -115,7 +115,8 @@ def pick_and_plot(target_rate_idx, ht_list, bb_list, raw_score, apply_sel, model
 # derive rate, wps and efficiency plotting functions
 def derive_rate(minbias_path, model, n_entries=100000, tree='jetntuple/Jets'):
 
-    minbias = uproot.open(minbias_path)[tree]
+    minbias = uproot.open(minbias_path)['Events']
+    minbias = _nano_to_jet_records(minbias)
 
     raw_event_id = extract_array(minbias, 'event', n_entries)
     raw_jet_pt = extract_array(minbias, 'jet_pt', n_entries)
@@ -179,7 +180,8 @@ def derive_bbtt_WPs(model, minbias_path, ht_cut, apply_sel, signal_path, n_entri
     rate = np.round(rate['rate'], 1)
 
     #Load the minbias data
-    minbias = uproot.open(minbias_path)[tree]
+    minbias = uproot.open(minbias_path)['Events']
+    minbias = _nano_to_jet_records(minbias)
 
     raw_event_id = extract_array(minbias, 'event', n_entries)
     raw_jet_pt = extract_array(minbias, 'jet_pt', n_entries)
@@ -285,8 +287,9 @@ def bbtt_eff_HT(model, signal_path, score_type, apply_sel, n_entries=100000, tre
         raise Exception("Working point does not exist. Run with --deriveWPs first.")
 
     #Load the signal data
-    signal = uproot.open(signal_path)[tree]
-
+    signal = uproot.open(signal_path)['Events']
+    signal = _nano_to_jet_records(signal)
+    
     # Calculate the truth HT
     raw_event_id = extract_array(signal, 'event', n_entries)
     raw_jet_genpt = extract_array(signal, 'jet_genmatch_pt', n_entries)

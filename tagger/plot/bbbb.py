@@ -157,7 +157,9 @@ def derive_bbbb_WPs(model, minbias_path, apply_sel, apply_light, target_rate=14,
     """
 
     #Load the minbias data
-    minbias = uproot.open(minbias_path)[tree]
+    minbias = uproot.open(minbias_path)['Events']
+    minbias = _nano_to_jet_records(minbias)
+    
 
     raw_event_id = extract_array(minbias, 'event', n_entries)
     raw_jet_pt = extract_array(minbias, 'jet_pt', n_entries)
@@ -249,7 +251,8 @@ def load_bbbb_WPs(model, apply_sel, apply_light):
 
 def load_inputs(path, n_entries=100000, tree='outnano/Jets', model=None):
     # Load the minbias data
-    minbias = uproot.open(path)[tree]
+    minbias = uproot.open(minbias_path)['Events']
+    minbias = _nano_to_jet_records(minbias)
 
     raw_event_id = extract_array(minbias, 'event', n_entries)
     raw_jet_pt = extract_array(minbias, 'jet_pt', n_entries)
@@ -325,7 +328,8 @@ def bbbb_eff(model, signal_path, minbias_path, apply_sel, apply_light, n_entries
     btag_wps, btag_ht_wps, ht_only_wp = load_all_bbbb_WPs(model, apply_sel, apply_light)
 
     #Load the signal data
-    signal = uproot.open(signal_path)[tree]
+    signal = uproot.open(signal_path)['Events']
+    signal = _nano_to_jet_records(signal)
 
     score_type = "vs_qg" if apply_light else "raw"
     sel_type = "sel" if apply_sel else "all"

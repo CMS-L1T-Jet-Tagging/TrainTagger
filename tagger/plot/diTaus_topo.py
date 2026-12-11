@@ -109,7 +109,8 @@ def derive_diTaus_topo_WPs(model, minbias_path, n_entries=100, tree='jetntuple/J
     """
 
     #Load the minbias data
-    minbias = uproot.open(minbias_path)[tree]
+    minbias = uproot.open(minbias_path)['Events']
+    minbias = _nano_to_jet_records(minbias)
 
     raw_event_id = extract_array(minbias, 'event', n_entries)
     raw_jet_pt = extract_array(minbias, 'jet_pt', n_entries).to_numpy()
@@ -270,7 +271,8 @@ def model_pt_score(raw_event_id, raw_tau_plus, raw_tau_minus, raw_bkg, raw_jet_p
 def plot_bkg_rate_ditau_topo(model, minbias_path, n_entries=100, tree='jetntuple/Jets'):
 
     #Load the minbias data
-    minbias = uproot.open(minbias_path)[tree]
+    minbias = uproot.open(minbias_path)['Events']
+    minbias = _nano_to_jet_records(minbias)
     #Check if the working point have been derived
     WP_path = os.path.join(model.output_directory, "plots/physics/tautau_topo/working_point.json")
 
@@ -407,7 +409,9 @@ def plot_2D_ratio(ratio, pt_edges, plot_dir, figname="VBF_eff_CMSSW"):
 def topo_eff(model, tau_eff_filepath, target_rate=28, tree='jetntuple/Jets', tag='vbf', n_entries=100000):
 
     #Load the signal data
-    signal = uproot.open(tau_eff_filepath)[tree]
+
+    signal = uproot.open(tau_eff_filepath)['Events']
+    signal = _nano_to_jet_records(signal)
 
     #Note that no gen level mask is applied to the jets here: the tau candidates have to be picked
     #from all of the jets in the event, exactly as the trigger would see them. The gen taus are

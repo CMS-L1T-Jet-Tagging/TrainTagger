@@ -103,7 +103,8 @@ def derive_diTaus_WPs(model, minbias_path, target_rate=28, n_entries=100, tree='
     """
 
     #Load the minbias data
-    minbias = uproot.open(minbias_path)[tree]
+    minbias = uproot.open(minbias_path)['Events']
+    minbias = _nano_to_jet_records(minbias)
 
     raw_event_id = extract_array(minbias, 'event', n_entries)
     raw_jet_pt = extract_array(minbias, 'jet_pt', n_entries)
@@ -205,7 +206,8 @@ def plot_bkg_rate_ditau(model, minbias_path, n_entries=500000, tree='jetntuple/J
     pt_cuts = list(np.arange(0,250,10))
 
     #Load the minbias data
-    minbias = uproot.open(minbias_path)[tree]
+    minbias = uproot.open(minbias_path)['Events']
+    minbias = _nano_to_jet_records(minbias)
 
     #Impose eta cuts
     jet_eta =  extract_array(minbias, 'jet_eta_phys', n_entries).to_numpy()
@@ -344,7 +346,9 @@ def eff_ditau(model, signal_path, eta_region='barrel', tree='jetntuple/Jets', n_
 
     pT_egdes = [0,10,15,20,25,30,35,40,45,50,55,60,70,80,100,125,150,175,200]
 
-    signal = uproot.open(signal_path)[tree]
+    signal = uproot.open(signal_path)['Events']
+    signal = _nano_to_jet_records(signal)
+
 
     #Select out the taus
     tau_flav = extract_array(signal, 'jet_tauflav', n_entries)

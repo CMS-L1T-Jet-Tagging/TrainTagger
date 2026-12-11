@@ -129,7 +129,8 @@ def derive_tau_WPs(model, minbias_path, target_rate=31, cmssw_model=False, n_ent
 
 
     #Load the minbias data
-    minbias = uproot.open(minbias_path)[tree]
+    minbias = uproot.open(minbias_path)['Events']
+    minbias = _nano_to_jet_records(minbias)
 
     raw_event_id = extract_array(minbias, 'event', n_entries)
     raw_jet_pt = extract_array(minbias, 'jet_pt', n_entries)
@@ -241,7 +242,8 @@ def plot_bkg_rate_tau(model, minbias_path, n_entries=500000, tree='jetntuple/Jet
     pt_cuts = list(np.arange(0,250,10))
 
     #Load the minbias data
-    minbias = uproot.open(minbias_path)[tree]
+    minbias = uproot.open(minbias_path)['Events']
+    minbias = _nano_to_jet_records(minbias)
 
     #Impose eta cuts
     jet_eta =  extract_array(minbias, 'jet_eta_phys', n_entries)
@@ -373,7 +375,8 @@ def eff_tau(model, signal_path, tree='jetntuple/Jets', n_entries=10000 ):
     model_WP_interp = get_interp_func(WP_path)
     cmssw_WP_interp = get_interp_func(cmssw_WP_path)
 
-    signal = uproot.open(signal_path)[tree]
+    signal = uproot.open(signal_path)['Events']
+    signal = _nano_to_jet_records(signal)
 
     #Select out the taus
     tau_flav = extract_array(signal, 'jet_tauflav', n_entries)

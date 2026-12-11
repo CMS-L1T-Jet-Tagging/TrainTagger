@@ -18,4 +18,4 @@ if __name__ == "__main__":
     model = fromFolder(args.model_path)
     model.firmware_convert(args.outpath, build=False)
 
-    print('Wrote', write_jettagger_adapter(model), args.outpath)
+    print('Wrote', write_jettagger_adapter(model, args.outpath))

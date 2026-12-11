@@ -178,7 +178,8 @@ def doPlots(model, outputdir, inputdir, trace=False):
     model_dict, _ = model.prepare_inputs(raw_inputs_dict)
     model_dict = {key: np.ascontiguousarray(model_dict[key], dtype=np.float64) for key in model_dict.keys()}
     hls_inputs = []
-    for var in model.jet_model.get_input_variables():
+    for var in model.hls_model.get_input_variables():
+        print(var)
         name = var.name
         hls_inputs.append(model_dict[name])
     hls_inputs = hls_inputs[0] if len(hls_inputs) == 1 else hls_inputs

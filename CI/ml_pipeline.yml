@@ -334,8 +334,21 @@ upload_tagged_model:
   image: gitlab-registry.cern.ch/ml_l1/ops/docker-images/mamba_jettagger:latest
   stage: upload
   tags: [k8s-gpu]
-  needs: [emulation-evaluate,hls4ml,train,evaluate,profile,synth]
-  dependencies: [emulation-evaluate,hls4ml,train,evaluate,profile,synth]
+  needs:
+    - job: train
+      optional: false
+    - job: evaluate
+      optional: false
+    # - job: emulation-evaluate
+    #   optional: true
+    # - job: emulate
+    #   optional: true
+    # - job: hls4ml
+    #   optional: true
+    # - job: profile
+    #   optional: true
+    # - job: emulation_regression
+    #   optional: true
   rules:
     - if: $RERUN_ON_TAG == "True"
   before_script:

@@ -334,7 +334,7 @@ upload_tagged_model:
   image: gitlab-registry.cern.ch/ml_l1/ops/docker-images/mamba_jettagger:latest
   stage: upload
   tags: [k8s-gpu]
-    needs:
+  needs:
     - job: train
       optional: false
     - job: evaluate

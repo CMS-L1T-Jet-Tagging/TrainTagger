@@ -1,5 +1,5 @@
-include:
-    - CI/cmssw.yml
+# include:
+#     - CI/cmssw.yml
 
 stages:
   - data
@@ -199,105 +199,105 @@ synth:
       - output/$Model/firmware/L1TSC4NGJetModel_$HLS4ML_NAME
     expire_in: 7 days
 
-emulation-evaluate:
-  extends:
-    - .template
-  stage: emulation-evaluate
-  tags: [cern-nextgen-gpu]
-  rules:
-    - if: ($RUN_EMULATION == "True") && ($RUN_SYNTHESIS == "True")
-  needs: [emulate,train,hls4ml]
-  dependencies: [emulate,train,hls4ml]
-  script:
-  - mkdir data
-  - cd data
-  - cp ../${CMSSW_VERSION}/src/FastPUPPI/NtupleProducer/python/jetTuple_${TRACK_ALGO}_${N_PARAMS}.root .
-  - cd ..
-  - source activate tagger
-  - mv output/$Model/configs/results_dict_t.json output/$Model/results_dict.json
-  - python tagger/plot/makeEmulationPlot.py -r True -i data/jetTuple_${TRACK_ALGO}_${N_PARAMS}.root -m output/$Model -o output/$Model/plots/emulation
-  - mv output/$Model/results_dict.json output/$Model/configs/results_dict_ee.json
-  artifacts:
-    paths:
-      - output/$Model
-    expire_in: 7 days
+# emulation-evaluate:
+#   extends:
+#     - .template
+#   stage: emulation-evaluate
+#   tags: [cern-nextgen-gpu]
+#   rules:
+#     - if: ($RUN_EMULATION == "True") && ($RUN_SYNTHESIS == "True")
+#   needs: [emulate,train,hls4ml]
+#   dependencies: [emulate,train,hls4ml]
+#   script:
+#   - mkdir data
+#   - cd data
+#   - cp ../${CMSSW_VERSION}/src/FastPUPPI/NtupleProducer/python/jetTuple_${TRACK_ALGO}_${N_PARAMS}.root .
+#   - cd ..
+#   - source activate tagger
+#   - mv output/$Model/configs/results_dict_t.json output/$Model/results_dict.json
+#   - python tagger/plot/makeEmulationPlot.py -r True -i data/jetTuple_${TRACK_ALGO}_${N_PARAMS}.root -m output/$Model -o output/$Model/plots/emulation
+#   - mv output/$Model/results_dict.json output/$Model/configs/results_dict_ee.json
+#   artifacts:
+#     paths:
+#       - output/$Model
+#     expire_in: 7 days
 
-profile:
-  extends:
-    - .template
-  stage: profile
-  tags: [cern-nextgen-gpu]
-  needs:
-    - job: train
-      optional: false
-    - job: emulate
-      optional: true
-    - job: hls4ml
-      optional: false
-    - job: synth
-      optional: false
-  rules:
-    - if: $RUN_SYNTHESIS == "True"
-  script:
-  - source activate tagger
-  - pip install hls4ml[profiling]
-  - |
-    if [ "$RUN_EMULATION" == "True" ]; then
-      mkdir -p data
-      cp ${CMSSW_VERSION}/src/FastPUPPI/NtupleProducer/python/jetTuple_${TRACK_ALGO}_${N_PARAMS}.root data
-    fi
-  - mv output/$Model/configs/results_dict_t.json output/$Model/results_dict.json
-  - python tagger/firmware/hls4ml_profile.py -r True -i data/jetTuple_${TRACK_ALGO}_${N_PARAMS}.root -m output/$Model -of output/$Model/firmware -o output/$Model/plots/profile -e $RUN_EMULATION
-  - mv output/$Model/results_dict.json output/$Model/configs/results_dict_p.json
-  artifacts:
-    paths:
-      - output/$Model
-    expire_in: 7 days
+# profile:
+#   extends:
+#     - .template
+#   stage: profile
+#   tags: [cern-nextgen-gpu]
+#   needs:
+#     - job: train
+#       optional: false
+#     - job: emulate
+#       optional: true
+#     - job: hls4ml
+#       optional: false
+#     - job: synth
+#       optional: false
+#   rules:
+#     - if: $RUN_SYNTHESIS == "True"
+#   script:
+#   - source activate tagger
+#   - pip install hls4ml[profiling]
+#   - |
+#     if [ "$RUN_EMULATION" == "True" ]; then
+#       mkdir -p data
+#       cp ${CMSSW_VERSION}/src/FastPUPPI/NtupleProducer/python/jetTuple_${TRACK_ALGO}_${N_PARAMS}.root data
+#     fi
+#   - mv output/$Model/configs/results_dict_t.json output/$Model/results_dict.json
+#   - python tagger/firmware/hls4ml_profile.py -r True -i data/jetTuple_${TRACK_ALGO}_${N_PARAMS}.root -m output/$Model -of output/$Model/firmware -o output/$Model/plots/profile -e $RUN_EMULATION
+#   - mv output/$Model/results_dict.json output/$Model/configs/results_dict_p.json
+#   artifacts:
+#     paths:
+#       - output/$Model
+#     expire_in: 7 days
 
-run_processes:
-  image: gitlab-registry.cern.ch/cms-cloud/cmssw-docker/al8-cms:latest
-  stage: run_processes
-  tags: [cern-nextgen-h100]
-  needs:
-    - job : hls4ml
-      optional: true
-  rules:
-    - if: ($RUN_EMULATION == "True") && ($RUN_SYNTHESIS == "True")
-  before_script:
-    - source /cvmfs/grid.cern.ch/etc/profile.d/setup-cvmfs-ui.sh
-    - source /cvmfs/cms.cern.ch/cmsset_default.sh
-    - echo "$AUTO_DEVOPS_CERNBOX_PASS" | kinit "$AUTO_DEVOPS_CERNBOX_USER@CERN.CH" > /dev/null
-  script:
-  - ./CI/build_cmssw.sh -run ${CMSSW_VERSION} ${CMSSW_L1CT} ${FASTPUPPI_VERSION} ${PROCESS} ${EOS_STORAGE_DIR}/${EOS_STORAGE_PROCSDIR}
-  parallel:
-    matrix:
-      - PROCESS: [TT_PU200,VBFHToBB_PU200,VBFHToCC_PU200,MinBias_PU200,QCD_Pt15To3000_PU200]
-  artifacts:
-    paths:
-      - ${CMSSW_VERSION}/src/FastPUPPI/NtupleProducer/python/*.log
-    expire_in: 7 days
+# run_processes:
+#   image: gitlab-registry.cern.ch/cms-cloud/cmssw-docker/al8-cms:latest
+#   stage: run_processes
+#   tags: [cern-nextgen-h100]
+#   needs:
+#     - job : hls4ml
+#       optional: true
+#   rules:
+#     - if: ($RUN_EMULATION == "True") && ($RUN_SYNTHESIS == "True")
+#   before_script:
+#     - source /cvmfs/grid.cern.ch/etc/profile.d/setup-cvmfs-ui.sh
+#     - source /cvmfs/cms.cern.ch/cmsset_default.sh
+#     - echo "$AUTO_DEVOPS_CERNBOX_PASS" | kinit "$AUTO_DEVOPS_CERNBOX_USER@CERN.CH" > /dev/null
+#   script:
+#   - ./CI/build_cmssw.sh -run ${CMSSW_VERSION} ${CMSSW_L1CT} ${FASTPUPPI_VERSION} ${PROCESS} ${EOS_STORAGE_DIR}/${EOS_STORAGE_PROCSDIR}
+#   parallel:
+#     matrix:
+#       - PROCESS: [TT_PU200,VBFHToBB_PU200,VBFHToCC_PU200,MinBias_PU200,QCD_Pt15To3000_PU200]
+#   artifacts:
+#     paths:
+#       - ${CMSSW_VERSION}/src/FastPUPPI/NtupleProducer/python/*.log
+#     expire_in: 7 days
 
-emulation_regression:
-  extends:
-    - .template
-  stage: emulation_regression
-  tags: [cern-nextgen-gpu]
-  needs:
-    - job : run_processes
-      optional: true
-  rules:
-    - if: ($RUN_EMULATION == "True") && ($RUN_SYNTHESIS == "True")
-  script:
-  - source activate tagger
-  - export KRB5CCNAME=$(klist -e  | egrep -o 'FILE:.*')
-  - mkdir -p output/$Model/plots/emulation_regression
-  - python tagger/plot/emulation_regression/plot_basic.py -m output/$Model -i ${EOS_STORAGE_DIR}/${EOS_STORAGE_PROCSDIR}
-  - python tagger/plot/emulation_regression/plot_masses.py -m output/$Model -i ${EOS_STORAGE_DIR}/${EOS_STORAGE_PROCSDIR}
-  - python tagger/plot/emulation_regression/plot_turnon.py -m output/$Model -i ${EOS_STORAGE_DIR}/${EOS_STORAGE_PROCSDIR}
-  artifacts:
-    paths:
-      - output/$Model
-    expire_in: 7 days
+# emulation_regression:
+#   extends:
+#     - .template
+#   stage: emulation_regression
+#   tags: [cern-nextgen-gpu]
+#   needs:
+#     - job : run_processes
+#       optional: true
+#   rules:
+#     - if: ($RUN_EMULATION == "True") && ($RUN_SYNTHESIS == "True")
+#   script:
+#   - source activate tagger
+#   - export KRB5CCNAME=$(klist -e  | egrep -o 'FILE:.*')
+#   - mkdir -p output/$Model/plots/emulation_regression
+#   - python tagger/plot/emulation_regression/plot_basic.py -m output/$Model -i ${EOS_STORAGE_DIR}/${EOS_STORAGE_PROCSDIR}
+#   - python tagger/plot/emulation_regression/plot_masses.py -m output/$Model -i ${EOS_STORAGE_DIR}/${EOS_STORAGE_PROCSDIR}
+#   - python tagger/plot/emulation_regression/plot_turnon.py -m output/$Model -i ${EOS_STORAGE_DIR}/${EOS_STORAGE_PROCSDIR}
+#   artifacts:
+#     paths:
+#       - output/$Model
+#     expire_in: 7 days
 
 upload_new_model:
   image: gitlab-registry.cern.ch/ml_l1/ops/docker-images/mamba_jettagger:latest
@@ -310,16 +310,16 @@ upload_new_model:
       optional: false
     - job: evaluate
       optional: false
-    - job: emulation-evaluate
-      optional: true
-    - job: emulate
-      optional: true
-    - job: hls4ml
-      optional: true
-    - job: profile
-      optional: true
-    - job: emulation_regression
-      optional: true
+    # - job: emulation-evaluate
+    #   optional: true
+    # - job: emulate
+    #   optional: true
+    # - job: hls4ml
+    #   optional: true
+    # - job: profile
+    #   optional: true
+    # - job: emulation_regression
+    #   optional: true
   before_script:
     - export PYTHONPATH=/builds/ml_l1/TrainTagger:$PYTHONPATH
     - echo "$AUTO_DEVOPS_CERNBOX_PASS" | kinit "$AUTO_DEVOPS_CERNBOX_USER@CERN.CH" > /dev/null

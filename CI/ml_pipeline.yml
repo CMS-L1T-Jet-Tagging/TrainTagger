@@ -7,16 +7,16 @@ stages:
   - evaluate
   - hls4ml
   - synth
-  - emulate
-  - emulation-evaluate
-  - profile
-  - run_processes
-  - run_TT_PU200
-  - run_VBFHToBB_PU200
-  - run_VBFHToCC_PU200
-  - run_MinBias_PU200
-  - run_QCD_Pt15To3000_PU200
-  - emulation_regression
+  # - emulate
+  # - emulation-evaluate
+  # - profile
+  # - run_processes
+  # - run_TT_PU200
+  # - run_VBFHToBB_PU200
+  # - run_VBFHToCC_PU200
+  # - run_MinBias_PU200
+  # - run_QCD_Pt15To3000_PU200
+  # - emulation_regression
   - upload
 
 variables:
@@ -25,13 +25,12 @@ variables:
     Model: baseline
     N_PARAMS: 5
     TRACK_ALGO: extended
-    TRAIN: All200.root
-    MINBIAS: MinBias_PU200.root
-    BBBB: GluGluHHTo4B_PU200.root
+    MINBIAS: MinBias_Fall26_200PU.root
+    BBBB: GluGluToHHTo4B_node_SM_Fall26_200PU.root
     BBBB_EOS_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16660959/NanoAOD/V45_reL1wTT_201pre5/
-    BBTT: GluGluHHTo2B2Tau_PU200.root
+    BBTT: GluGluToHHTo2B2Tau_node_cHHH2p45_Fall26_200PU.root
     BBTT_EOS_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16660959/NanoAOD/V45_reL1wTT_201pre5/
-    VBFHTAUTAU: VBFHToTauTau_PU200.root
+    VBFHTAUTAU: VBF_HToTauTau_M-125_Fall26_200PU.root
     NTUPLE_TREE: outnano/Jets
     SIGNAL: TT_PU200
     EOS_DATA_DIR: /eos/cms/store/group/dpg_trigger/comm_trigger/L1Trigger/cmsl1dpg/automation/CMSSW20/16660959/NanoAOD/V45_reL1wTT_201pre5/

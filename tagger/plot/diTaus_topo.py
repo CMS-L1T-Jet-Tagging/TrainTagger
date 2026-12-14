@@ -24,7 +24,7 @@ style.set_style()
 from scipy.interpolate import interp1d
 
 #Imports from other modules
-from tagger.data.tools import extract_array, extract_nn_inputs, group_id_values, sort_arrays
+from tagger.data.tools import extract_array, extract_nn_inputs, group_id_values, sort_arrays,_nano_to_jet_records
 from common import MINBIAS_RATE, TAU_ETA_CUT, WPs_CMSSW, find_rate, plot_ratio, delta_r, eta_region_selection, get_bar_patch_data, pileup_score, x_vs_y
 from tagger.model.common import fromFolder
 

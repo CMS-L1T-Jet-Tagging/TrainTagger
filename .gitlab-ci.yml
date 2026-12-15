@@ -74,6 +74,7 @@ HGQ2:DeepSet:
     EMULATION_WRAPPER_VERSION: v1_0_2
     HLS4ML_NAME : DS_HGQ
     CMS_HLS4ML_BRANCH : main_HGQ
+    ALKAID: 'True'
     IMAGE: gitlab-registry.cern.ch/ml_l1/ops/docker-images/mamba_jettagger:latest-gpu
 
 # HGQ2:MLPMixer:

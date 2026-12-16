@@ -146,16 +146,22 @@ def read_hls_log(filename: str) -> dict:
   else:
     return None
 
-def getReports(indir,project_dir,project_name):
+def getReports(indir,project_dir,project_name,alkaid):
     data_ = {}
-
-    report_csynth = Path('{}/{}/solution1/syn/report/{}_csynth.xml'.format(indir,project_dir,project_name))
-    report_vsynth = Path('{}/vivado_synth.rpt'.format(indir))
-    log = Path('{}/vitis_hls.log'.format(indir))
-
-    data_['hls_report'] = read_hls_report(report_csynth)
-    data_['vsynth_report'] = read_vsynth_report(report_vsynth)
-    data_['hls_log'] = read_hls_log(log)
+    
+    if alkaid:
+      indir += '/output_' + model.firmware_config['project_name'] +'/reports'
+      report_vsynth = Path('{}/vivado_synth.rpt'.format(indir))
+      data_['vsynth_report'] = read_vsynth_report(report_vsynth)
+    else:
+      report_csynth = Path('{}/{}/solution1/syn/report/{}_csynth.xml'.format(indir,project_dir,project_name))
+      report_vsynth = Path('{}/vivado_synth.rpt'.format(indir))
+      
+      log = Path('{}/vitis_hls.log'.format(indir))
+      
+      data_['hls_report'] = read_hls_report(report_csynth)
+      data_['vsynth_report'] = read_vsynth_report(report_vsynth)
+      data_['hls_log'] = read_hls_log(log)
 
     return data_
 
@@ -285,6 +291,7 @@ if __name__ == "__main__":
     parser.add_argument('-r', '--remake', default=False, help='Remake profiling data? ')
     parser.add_argument('-y', '--yaml_config', default='tagger/model/configs/baseline.yaml', help='YAML config for model')
     parser.add_argument('-e', '--test_emulator', default="True", help='Run emulator test?')
+    parser.add_argument('-a', '--alkaid',default="False",help="Firmware generated using alkaid?")
 
     args = parser.parse_args()
 
@@ -300,37 +307,42 @@ if __name__ == "__main__":
 
       doPlots(model, args.outpath, "profiling_data/")
 
-    report = getReports(args.outpath_firmware + '/' + model.firmware_config['project_name'], model.firmware_config['project_name']+'_prj',model.firmware_config['project_name'])
+    report = getReports(args.outpath_firmware + '/' + model.firmware_config['project_name'], model.firmware_config['project_name']+'_prj',model.firmware_config['project_name'],args.alkaid)
 
     print("===================")
     print('Input Precision : ', model.firmware_config['input_precision'])
     print('Class Precision : ', model.firmware_config['class_precision'])
     print('Regression Precision : ', model.firmware_config['reg_precision'])
     print("===================")
-    print("   ")
-    print("Resource Usage of a VU13P from CSynth")
-    print("   ")
-    print('Flip Flops : {} -> {:.2f} %'.format(report['hls_report']['ff'],(report['hls_report']['ff']/3456000)*100))
-    print('Look Up Tables : {} -> {:.2f} %'.format(report['hls_report']['lut'],(report['hls_report']['lut']/1728000)*100))
-    print('Digital Signal Processors : {} -> {:.2f} %'.format(report['hls_report']['dsp'],(report['hls_report']['dsp']/12288)*100))
-    print('Block RAM : {} -> {:.2f} %'.format(report['hls_report']['bram18'],(report['hls_report']['bram18']/5376)*100))
-    print('Latency :  {} clock cycles -> {:.2f} mus'.format(report['hls_report']['latency_best'],(report['hls_report']['latency_best']*model.firmware_config['clock_period'] * 1e-3)))
-    print('Initiation Interval :  {} clock cycles -> {:.2f} mus'.format(report['hls_report']['interval_best'],(report['hls_report']['interval_best']*model.firmware_config['clock_period'] * 1e-3)))
-    print('Estimated FMax :',  report['hls_log']['FMax'], 'MHz' )
-    print("   ")
-    print("===================")
+    
+    if bool(report['hls_report']):
+    
+      print("   ")
+      print("Resource Usage of a VU13P from CSynth")
+      print("   ")
+      print('Flip Flops : {} -> {:.2f} %'.format(report['hls_report']['ff'],(report['hls_report']['ff']/3456000)*100))
+      print('Look Up Tables : {} -> {:.2f} %'.format(report['hls_report']['lut'],(report['hls_report']['lut']/1728000)*100))
+      print('Digital Signal Processors : {} -> {:.2f} %'.format(report['hls_report']['dsp'],(report['hls_report']['dsp']/12288)*100))
+      print('Block RAM : {} -> {:.2f} %'.format(report['hls_report']['bram18'],(report['hls_report']['bram18']/5376)*100))
+      print('Latency :  {} clock cycles -> {:.2f} mus'.format(report['hls_report']['latency_best'],(report['hls_report']['latency_best']*model.firmware_config['clock_period'] * 1e-3)))
+      print('Initiation Interval :  {} clock cycles -> {:.2f} mus'.format(report['hls_report']['interval_best'],(report['hls_report']['interval_best']*model.firmware_config['clock_period'] * 1e-3)))
+      print('Estimated FMax :',  report['hls_log']['FMax'], 'MHz' )
+      print("   ")
+      print("===================")
 
-    model.results_dict['InputPrecision'] = model.firmware_config['input_precision']
-    model.results_dict['ClassPrecision'] = model.firmware_config['class_precision']
-    model.results_dict['RegressionPrecision'] = model.firmware_config['reg_precision']
-    model.results_dict['FlipFlops'] = report['hls_report']['ff']
-    model.results_dict['LookUpTables'] = report['hls_report']['lut']
-    model.results_dict['BlockRAM'] = report['hls_report']['bram18']
-    model.results_dict['DigitalSignalProcessors'] = report['hls_report']['dsp']
-    model.results_dict['Latency'] = report['hls_report']['latency_best']
-    model.results_dict['InitiationInterval'] = report['hls_report']['interval_best']
+      model.results_dict['InputPrecision'] = model.firmware_config['input_precision']
+      model.results_dict['ClassPrecision'] = model.firmware_config['class_precision']
+      model.results_dict['RegressionPrecision'] = model.firmware_config['reg_precision']
+      model.results_dict['FlipFlops'] = report['hls_report']['ff']
+      model.results_dict['LookUpTables'] = report['hls_report']['lut']
+      model.results_dict['BlockRAM'] = report['hls_report']['bram18']
+      model.results_dict['DigitalSignalProcessors'] = report['hls_report']['dsp']
+      model.results_dict['Latency'] = report['hls_report']['latency_best']
+      model.results_dict['InitiationInterval'] = report['hls_report']['interval_best']
 
-
+      print('Memory Usage :',  report['hls_log']['memory_GB'], 'GB' )
+      print('Synth time :',  report['hls_log']['time_seconds'], 's' )
+    
     if bool(report['vsynth_report']):
         print("   ")
         print("Resource Usage of a VU13P from VSynth")
@@ -347,8 +359,7 @@ if __name__ == "__main__":
         model.results_dict['V_BlockRAM'] = report['vsynth_report']['bram18']
         model.results_dict['V_DigitalSignalProcessors'] = report['vsynth_report']['dsp']
 
-    print('Memory Usage :',  report['hls_log']['memory_GB'], 'GB' )
-    print('Synth time :',  report['hls_log']['time_seconds'], 's' )
+
 
 
     model.save_results_dict()

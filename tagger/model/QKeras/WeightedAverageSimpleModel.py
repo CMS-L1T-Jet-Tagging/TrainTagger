@@ -223,7 +223,7 @@ class WeightedAverageSimpleModel(QKerasModel):
         config["LayerName"]["pT_output"]["Implementation"] = "latency"
 
         # Write HLS
-        self.fw_jet_model = hls4ml.converters.convert_from_keras_model(
+        self.hls_jet_model = hls4ml.converters.convert_from_keras_model(
             self.jet_model,
             backend='Vitis',
             project_name=self.firmware_config['project_name'],
@@ -234,7 +234,7 @@ class WeightedAverageSimpleModel(QKerasModel):
         )
 
         # Compile the project
-        self.fw_jet_model.compile()
+        self.hls_jet_model.compile()
 
         # Save config  as json file
         print("Saving default config as config.json ...")

@@ -142,7 +142,7 @@ def write_jettagger_adapter(model, firmware_dir=None):
         firmware_dir: the firmware_convert output directory; needed for Alkaid conversions, whose project is
             <firmware_dir>/<firmware_config['project_name']>
     """
-    if model.fw_jet_model is not None:
+    if model.hls_jet_model is not None:
         return write_hls4ml_adapter(model)
     if firmware_dir is None:
         raise ValueError("an Alkaid conversion needs the firmware_convert output directory")

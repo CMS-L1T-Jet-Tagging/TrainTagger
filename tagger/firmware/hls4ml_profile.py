@@ -152,7 +152,9 @@ def getReports(indir,project_dir,project_name,alkaid):
     if alkaid:
       indir += '/output_' + model.firmware_config['project_name'] +'/reports'
       report_vsynth = Path('{}/vivado_synth.rpt'.format(indir))
+      data_['hls_report'] = None
       data_['vsynth_report'] = read_vsynth_report(report_vsynth)
+      data_['hls_log'] = None
     else:
       report_csynth = Path('{}/{}/solution1/syn/report/{}_csynth.xml'.format(indir,project_dir,project_name))
       report_vsynth = Path('{}/vivado_synth.rpt'.format(indir))
@@ -184,13 +186,18 @@ def doPlots(model, outputdir, inputdir, trace=False):
     model_dict, _ = model.prepare_inputs(raw_inputs_dict)
     model_dict = {key: np.ascontiguousarray(model_dict[key], dtype=np.float64) for key in model_dict.keys()}
     hls_inputs = []
-    for var in model.fw_jet_model.get_input_variables():
-        print(var)
-        name = var.name
-        hls_inputs.append(model_dict[name])
-    hls_inputs = hls_inputs[0] if len(hls_inputs) == 1 else hls_inputs
-    y_hls, y_ptreg_hls = model.fw_jet_model.predict(hls_inputs)
-    y_class, y_ptreg = model.jet_model.predict(model_dict)
+    try:
+      for var in model.hls_jet_model.get_input_variables():
+          print(var)
+          name = var.name
+          hls_inputs.append(model_dict[name])
+      hls_inputs = hls_inputs[0] if len(hls_inputs) == 1 else hls_inputs
+      y_hls, y_ptreg_hls = model.fw_jet_model.predict(hls_inputs)
+      y_class, y_ptreg = model.jet_model.predict(model_dict)
+    except:
+      y_hls, y_ptreg_hls = model.fw_jet_model.predict(model_dict['basic_input'])
+      y_class, y_ptreg = model.jet_model.predict(model_dict)
+      
 
     print(
         "MSE between keras and hls4ml for regression is",

@@ -244,4 +244,4 @@ class DeepSetModel(QKerasModel):
 
         if build:
             # build the project
-            self.fw_jet_model.build(csim=False, reset=True)
+            self.hls_jet_model.build(csim=False, reset=True)
